@@ -9,3 +9,13 @@ OPUS-MT en-zh, Helsinki-NLP (University of Helsinki), Apache License 2.0 (apache
 https://huggingface.co/Helsinki-NLP/opus-mt-en-zh
 ONNX conversion by Xenova. https://huggingface.co/Xenova/opus-mt-en-zh/tree/046f55aec303cdee3e0318604406d4df20f1e8ea
 The above library and model files are redistributed without modifications.
+
+Streaming speech recognition components in voice3/
+sherpa-onnx 2.0.4 by the k2-fsa team, Apache 2.0. https://github.com/k2-fsa/sherpa-onnx/tree/v2.0.4
+WebAssembly from the sherpa-onnx npm release. The loader uses Emscripten MEMFS paths instead of Node.js file access. ONNX Runtime is included under the MIT license (onnxruntime.txt).
+Chinese streaming Zipformer CTC (Apache 2.0) https://huggingface.co/csukuangfj/sherpa-onnx-streaming-zipformer-small-ctc-zh-int8-2025-04-01
+Bilingual streaming X-ASR (Apache 2.0) https://github.com/Gilgamesh-J/X-ASR
+Models from https://github.com/k2-fsa/sherpa-onnx/releases/tag/asr-models
+sherpa-onnx-streaming-zipformer-small-ctc-zh-int8-2025-04-01
+sherpa-onnx-x-asr-160ms-streaming-zipformer-transducer-zh-en-punct-int8-2026-06-05
+Model and runtime binaries are split into numbered chunks for transport. The license text is in apache2.txt.
