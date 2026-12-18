@@ -1,0 +1,11 @@
+Skylark Meeting — third-party software and model notices
+Transformers.js v2.17.2, Xenova / Hugging Face, Apache License 2.0 (apache2.txt)
+https://github.com/huggingface/transformers.js/tree/2.17.2
+ONNX Runtime Web, Microsoft Corporation, MIT (onnxruntime.txt)
+https://github.com/microsoft/onnxruntime
+Whisper Tiny, OpenAI (MIT, whisper.txt). ONNX conversion by Xenova (Apache 2.0, apache2.txt).
+https://huggingface.co/Xenova/whisper-tiny/tree/5332fcc35e32a33b86612b9a57a89be7906102b1
+OPUS-MT en-zh, Helsinki-NLP (University of Helsinki), Apache License 2.0 (apache2.txt).
+https://huggingface.co/Helsinki-NLP/opus-mt-en-zh
+ONNX conversion by Xenova. https://huggingface.co/Xenova/opus-mt-en-zh/tree/046f55aec303cdee3e0318604406d4df20f1e8ea
+The above library and model files are redistributed without modifications.
