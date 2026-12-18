@@ -15,13 +15,9 @@ self.fetch=async (input,options)=>{
   await new Promise(ok=>setTimeout(ok,900*(i+1)))
  }
 }
-let asr,translator
+let translator
 async function load(kind){
  const options={quantized:true,progress_callback:p=>{if(p.status==='progress'&&p.total>1000000&&Number.isFinite(p.progress))self.postMessage({progress:'正在下载'+(kind==='asr'?'识别':'翻译')+'文件 · '+(p.loaded/1e6).toFixed(1)+' / '+(p.total/1e6).toFixed(1)+' MB'})}}
- if(kind==='asr'){
-   if(!asr)asr=await pipeline('automatic-speech-recognition','Xenova/whisper-tiny',options)
-   return asr
- }
  if(!translator)translator=await pipeline('translation','Xenova/opus-mt-en-zh',options)
  return translator
 }
@@ -32,11 +28,7 @@ self.onmessage=({data})=>{
    try {
      const pipe=await load(kind)
      let result=''
-     if(!prepare&&kind==='asr'){
-       const samples=Float32Array.from(pcm,x=>x/32768)
-       const out=await pipe(samples,{language:en?'english':'chinese',task:'transcribe',max_new_tokens:160,do_sample:false})
-       result=out.text.trim()
-     }else if(!prepare){
+     if(!prepare){
        const out=await pipe(text,{max_new_tokens:196,do_sample:false})
        result=out[0].translation_text?.trim()||''
        if(!result)throw Error('empty translation')

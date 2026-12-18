@@ -1,11 +1,11 @@
 // Only handle this site's own public static files. Personal content stays in IndexedDB.
 const base=new URL(self.registration.scope)
-const bucket='skylark-meeting-shell-v1'
-const allow=['','index.html','logo.png','icon.svg','engine.js','lib/transformers.min.js','lib/ort-wasm-simd.wasm','lib/ort-wasm.wasm']
+const bucket='skylark-meeting-shell-v3'
+const allow=['','index.html','logo.png','icon.svg','engine.js','voice3/worker.js','voice3/files.js','voice3/runtime.js','lib/transformers.min.js','lib/ort-wasm-simd.wasm','lib/ort-wasm.wasm']
 self.addEventListener('install',event=>event.waitUntil((async()=>{
  try{
   const cache=await caches.open(bucket)
-  await Promise.allSettled(allow.slice(0,5).map(path=>cache.add(new Request(new URL(path,base),{cache:'reload'}))))
+  await Promise.allSettled(allow.slice(0,8).map(path=>cache.add(new Request(new URL(path,base),{cache:'reload'}))))
  }catch{}
  await self.skipWaiting()
 })()))
@@ -21,7 +21,7 @@ self.addEventListener('fetch',event=>{
   const cache=await caches.open(bucket).catch(()=>null)
   if(!cache)return fetch(req)
   const old=await cache.match(key)
-  if(old&&!doc&&path!=='engine.js')return old
+  if(old&&!doc&&path.startsWith('lib/'))return old
   const fetchPage=async()=>{
    try{
     const r=await fetch(req)
