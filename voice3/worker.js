@@ -40,17 +40,20 @@ async function init(lang){
  if(loaded===lang&&recognizer)return
  if(typeof caches!=='undefined')downloadCache=await caches.open('skylark-stream-3').catch(()=>null)
  completed=0
- total=[...files.wasm,...Object.values(files[lang]).flat()].reduce((n,x)=>n+x.len,0)
+ // The en asset is bilingual. Keep the meeting language separate from the acoustic model.
+ total=[...files.wasm,...Object.values(files.en).flat()].reduce((n,x)=>n+x.len,0)
  const runtime=joinParts(files.wasm).then(wasmBinary=>Module({wasmBinary}))
- const weights=Object.entries(files[lang])
+ const weights=Object.entries(files.en)
  const [wasm,models]=await Promise.all([runtime,(async()=>{const result=[];for(const [f,p] of weights)result.push([f,await joinParts(p)]);return result})()])
  engine=wasm
  postMessage({progress:98})
  for(const [f,b] of models)engine.FS.writeFile('/'+f,b,{canOwn:true})
- const model=lang==='zh'?{zipformer2Ctc:{model:'./model.int8.onnx'}}:{transducer:{encoder:'./encoder.int8.onnx',decoder:'./decoder.onnx',joiner:'./joiner.int8.onnx'}}
+ const model={transducer:{encoder:'./encoder.int8.onnx',decoder:'./decoder.onnx',joiner:'./joiner.int8.onnx'}}
  recognizer=createOnlineRecognizer(engine,{
   featConfig:{sampleRate:rate,featureDim:80},
   modelConfig:{...model,tokens:'./tokens.txt',provider:'cpu',numThreads:1,debug:0,modelType:'',modelingUnit:'cjkchar',bpeVocab:''},
+  // Reduce deletions on repeated Mandarin syllables without biasing English meetings.
+  blankPenalty:lang==='zh'?1.2:0,
   decodingMethod:'greedy_search',enableEndpoint:1,rule1MinTrailingSilence:3.0,rule2MinTrailingSilence:1.8,rule3MinUtteranceLength:180
  })
  for(const [f] of models)engine.FS.unlink('/'+f)
@@ -70,10 +73,10 @@ function processAudio({at,pcm,flush,reset}){
  if(reset||!stream||offset!==at)start(at)
  const rows=[]
  let through=partStart
- const tail=()=>oldRaw.slice(committed.length).trim()
+ const tail=()=>oldRaw.slice(committed.length).trim().replace(/^[，。！？、；]+/,'')
  function commit(end){
   end=Math.max(partStart,Math.min(offset,end))
-  const text=tail()
+  const text=tail().replace(/，(?=改成|改为)/g,'')
   if(text)rows.push({at:partStart,text,lang:loaded})
   committed=oldRaw
   partStart=through=end
@@ -89,14 +92,20 @@ function processAudio({at,pcm,flush,reset}){
    const changed=raw!==oldRaw
    const duration=(offset-partStart)/rate
    // Segment text without resetting the acoustic model between adjacent phrases.
-   if(changed&&tail()&&oldRaw&&raw.startsWith(oldRaw)&&lastStamp>=0&&next!==undefined&&
-      (next-lastStamp>=1.05||(duration>11&&next-lastStamp>.54)||duration>19)){
-    commit(Math.min(lastUpdated,offset-Math.round(rate*.55)))
+   const english=loaded==='en'
+   const added=raw.slice(oldRaw.length)
+   const boundary=english?/^\s/.test(added):!/^[，。！？、；]/.test(added)
+   const clause=english&&tail().split(/\s+/).length>=4&&!/\b(a|an|the|and|or|but|of|to|from|on|by|for|not|will|with|in|at|is|are)$/i.test(tail())
+   // Prefer sentence boundaries over elapsed time to avoid splitting a word.
+   const sentence=!english&&/[。！？]$/.test(tail())
+   if(boundary&&changed&&tail()&&oldRaw&&raw.startsWith(oldRaw)&&lastStamp>=0&&next!==undefined&&
+      (sentence||(clause&&next-lastStamp>=.64)||next-lastStamp>=1.05||(duration>11&&next-lastStamp>.54)||(duration>19&&(english||/[，；]$/.test(tail()))))){
+    commit(sentence?lastUpdated:Math.min(lastUpdated,offset-Math.round(rate*.55)))
    }
    if(changed){oldRaw=raw;lastUpdated=offset}
    lastStamp=end
    if(tail()&&((!changed&&offset-lastUpdated>=rate*1.18)||
-       (loaded==='en'&&/[.!?。？！]$/.test(tail())&&tail().length>3)))commit(offset)
+       (english&&/[.!?。？！]$/.test(tail())&&!/(?:\d|\b(?:mr|dr|ms|mrs|prof|[a-z]))\.$/i.test(tail())&&tail().length>3)))commit(offset)
    if(recognizer.isEndpoint(stream)){
     commit(offset)
     recognizer.reset(stream)
