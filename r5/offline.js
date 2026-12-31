@@ -1,4 +1,4 @@
-const pageHash='c2bf60f4ef896e606f03a5de977e7166effcfde6e0c4558226812980f11eca37'
+const pageHash='425993fbb171f1dc13d1903d4f260ea0ee8dfbd3eca4bd5d717f3566fb27446a'
 const previous52='skylark-r5-none',shared52=[]
 async function unpack52(res){
  if(!res||res.headers.get('x-skylark-pack')!=='gzip')return res
@@ -37,11 +37,15 @@ async function matches(bytes, hash) {
 }
 async function loadPage() {
   for (const warm of [true, false]) {
+    const controller = new AbortController()
+    // A stalled navigation can hold the ordinary HTTP cache entry open.
+    // Reuse a complete response only, then try the revision URL independently.
+    const timer = setTimeout(() => controller.abort(), warm ? 1800 : 18000)
     try {
       const r = await fetch(warm ? scope : scope + '?build=' + pageHash.slice(0, 20),
-        {cache: warm ? 'force-cache' : 'reload', redirect:'error'})
+        {mode:'same-origin',cache: warm ? 'only-if-cached' : 'reload', redirect:'error',signal:controller.signal})
       if (r.status === 200 && await matches(await r.clone().arrayBuffer(), pageHash)) return r
-    } catch {}
+    } catch {} finally { clearTimeout(timer) }
   }
   throw new Error('无法校验本版入口，保留旧缓存')
 }
