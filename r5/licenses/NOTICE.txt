@@ -1,0 +1,37 @@
+Skylark Meeting — third-party software and model notices
+pyannote segmentation-3.0, MIT (pyannote53.txt), used locally for overlapping speech
+https://huggingface.co/pyannote/segmentation-3.0
+ONNX file adapted by removing the unused com.ms.internal.nhwc import for ORT Web compatibility.
+ONNX conversion https://github.com/k2-fsa/sherpa-onnx/releases/tag/speaker-segmentation-models
+CAM++ zh-en fp32 ONNX, 3D-Speaker / Luigi, Apache 2.0 (apache2.txt)
+https://huggingface.co/Luigi/campplus-zh-en-onnx
+ONNX Runtime Web 1.14.0 (ort53.js), Microsoft, MIT (onnxruntime.txt)
+https://www.npmjs.com/package/onnxruntime-web/v/1.14.0
+Transformers.js v2.17.2, Xenova / Hugging Face, Apache License 2.0 (apache2.txt)
+https://github.com/huggingface/transformers.js/tree/2.17.2
+ONNX Runtime Web, Microsoft Corporation, MIT (onnxruntime.txt)
+https://github.com/microsoft/onnxruntime
+Whisper Tiny, OpenAI (MIT, whisper.txt). ONNX conversion by Xenova (Apache 2.0, apache2.txt).
+https://huggingface.co/Xenova/whisper-tiny/tree/5332fcc35e32a33b86612b9a57a89be7906102b1
+OPUS-MT en-zh, Helsinki-NLP (University of Helsinki), Apache License 2.0 (apache2.txt).
+https://huggingface.co/Helsinki-NLP/opus-mt-en-zh
+ONNX conversion by Xenova. https://huggingface.co/Xenova/opus-mt-en-zh/tree/046f55aec303cdee3e0318604406d4df20f1e8ea
+The above library and model files are redistributed without modifications.
+
+Streaming speech recognition components in voice3/
+sherpa-onnx 2.0.4 by the k2-fsa team, Apache 2.0. https://github.com/k2-fsa/sherpa-onnx/tree/v2.0.4
+WebAssembly from the sherpa-onnx npm release. The loader uses Emscripten MEMFS paths instead of Node.js file access. ONNX Runtime is included under the MIT license (onnxruntime.txt).
+Chinese streaming Zipformer CTC (Apache 2.0) https://huggingface.co/csukuangfj/sherpa-onnx-streaming-zipformer-small-ctc-zh-int8-2025-04-01
+Bilingual streaming X-ASR (Apache 2.0) https://github.com/Gilgamesh-J/X-ASR
+Models from https://github.com/k2-fsa/sherpa-onnx/releases/tag/asr-models
+sherpa-onnx-streaming-zipformer-small-ctc-zh-int8-2025-04-01
+sherpa-onnx-x-asr-160ms-streaming-zipformer-transducer-zh-en-punct-int8-2026-06-05
+Model and runtime binaries are split into numbered chunks for transport. The license text is in apache2.txt.
+
+Media import · 4.6
+@ffmpeg/core 0.12.10 (unmodified ESM build), GPL-2.0-or-later. See gpl2.txt and ffmpeg-core.json. Source and build scripts: https://github.com/ffmpegwasm/ffmpeg.wasm/tree/v0.12.15 and https://github.com/FFmpeg/FFmpeg
+silk-wasm 3.7.1, MIT (silk-wasm.txt). https://github.com/idranme/silk-wasm
+
+qrcode-generator 2.0.4 · Kazuhiko Arase · MIT (qr48.txt)
+
+fflate 0.8.2 MIT (fflate.txt) https://github.com/101arrowz/fflate
